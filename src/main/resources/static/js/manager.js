@@ -108,6 +108,49 @@ function initManagerTracking() {
     });
 }
 
+function initManagerDemandesMateriel() {
+  const tbody = document.getElementById("manager-demandes-materiel");
+  if (!tbody || tbody.dataset.ready === "1") return;
+  tbody.dataset.ready = "1";
+  const labels = { en_attente: "En attente", transmis_finance: "Transmise à la Finance", validee_finance: "Validée par la Finance", transmis_direction: "Transmise à la Direction", valide: "Validée", refuse: "Refusée" };
+  const esc = managerEscape;
+  function action(status, id) {
+    if (status === "en_attente") return '<button type="button" class="ui-btn ui-btn-primary" data-materiel-action="finance" data-id="' + id + '">Transmettre à la Finance</button>';
+    if (status === "validee_finance") return '<button type="button" class="ui-btn ui-btn-primary" data-materiel-action="direction" data-id="' + id + '">Transmettre à la Direction</button>';
+    const message = status === "transmis_finance" ? "Déjà transmise à la Finance" : status === "transmis_direction" ? "Déjà transmise à la Direction" : "Non transmissible";
+    return '<button type="button" class="ui-btn ui-btn-outline" disabled aria-disabled="true">' + message + '</button>';
+  }
+  function charger() {
+    tbody.innerHTML = '<tr><td colspan="9">Chargement des demandes…</td></tr>';
+    fetch(managerApiEndpoint("api/manager/demandes-materiel"), { headers: { Accept: "application/json" } })
+      .then(function (response) { if (!response.ok) throw new Error(); return response.json(); })
+      .then(function (demandes) {
+        if (!demandes.length) { tbody.innerHTML = '<tr><td colspan="9">Aucune demande matériel reçue.</td></tr>'; return; }
+        tbody.innerHTML = demandes.map(function (d) {
+          const statut = String(d.statut || "");
+          return '<tr><td>MAT-' + esc(d.id) + '</td><td>' + esc(d.demandeur) + '</td><td>' + esc(d.poste) + '<br><small>' + esc(d.departement) + '</small></td><td title="' + esc(d.motif) + '">' + esc(d.besoin) + '</td><td>' + esc(d.quantite) + '</td><td>' + esc(d.dateBesoin || "—") + '</td><td>' + esc(d.centreCout) + '</td><td><span class="ui-badge ' + (statut === "valide" || statut === "validee_finance" ? "is-success" : statut === "refuse" ? "is-danger" : "is-pending") + '">' + esc(labels[statut] || statut.replace(/_/g, " ")) + '</span></td><td>' + action(statut, d.id) + '</td></tr>';
+        }).join("");
+      })
+      .catch(function () { tbody.innerHTML = '<tr><td colspan="9">Impossible de charger les demandes matériel.</td></tr>'; });
+  }
+  tbody.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-materiel-action]");
+    if (!button || button.disabled) return;
+    const action = button.dataset.materielAction;
+    const suffix = action === "direction" ? "transmettre-direction" : "transmettre-finance";
+    button.disabled = true;
+    fetch(managerApiEndpoint("api/manager/demandes-materiel/" + encodeURIComponent(button.dataset.id) + "/" + suffix), { method: "POST" })
+      .then(function (response) { if (!response.ok) return response.json().then(function (body) { throw new Error(body.message || "Transmission impossible."); }); return response.json(); })
+      .then(charger)
+      .catch(function (error) { window.alert(error.message || "Transmission impossible."); button.disabled = false; });
+  });
+  charger();
+}
+
+document.addEventListener("pageLoaded", function (event) {
+  if (event.detail && event.detail.page === "demandes-materiel") initManagerDemandesMateriel();
+});
+
 function initManagerDraftList() {
   const list = document.getElementById("manager-brouillons-list");
   if (!list || list.dataset.ready === "1") return;

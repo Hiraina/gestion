@@ -1,0 +1,37 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div class="ui-head-text">
+      <p class="ui-eyebrow">Matériel</p>
+      <h1 class="ui-title">Demandes matériel reçues</h1>
+      <p class="ui-lead">
+        Consultez les demandes et transmettez-les à la Finance ou à la Direction
+        selon leur statut.
+      </p>
+    </div>
+    <a th:href="@{/employe/formulaire-demande-materiel.html}" class="ui-btn ui-btn-primary">+ Nouvelle demande matériel</a>
+  </header>
+  <section class="ui-card">
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Demandeur</th>
+            <th>Poste / département</th>
+            <th>Besoin</th>
+            <th>Quantité</th>
+            <th>Date du besoin</th>
+            <th>Centre de coût</th>
+            <th>Statut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="manager-demandes-materiel">
+          <tr>
+            <td colspan="9">Chargement des demandes…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

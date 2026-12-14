@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="context-path" th:content="@{/}" />
+    <title>Demande de matériel | Carrière+</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+  </head>
+  <body class="cand-form">
+    <header class="navbar">
+      <a href="#" class="logo">
+        <img class="logo-icon" th:src="@{/img/logo.png}" alt="" />
+        <span>Carrière<span class="logo-plus">+</span></span>
+      </a>
+    </header>
+    <section class="page-intro">
+      <div class="intro-label"><span></span> Espace employé</div>
+      <h1>Demande de<span> matériel</span></h1>
+      <p>Remplissez le formulaire ci-dessous pour soumettre votre demande.</p>
+    </section>
+    <main class="main-container">
+      <div class="form-card">
+        <form
+          id="demande-materiel-form"
+          method="POST"
+          th:action="@{/employe/demandes/soumettre}"
+          novalidate
+        >
+          <div class="form-content">
+            <section class="form-step active" data-step="0">
+              <div class="step-heading">
+                <div class="eyebrow">Demande de matériel</div>
+                <h2>Votre demande.</h2>
+              </div>
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <label for="nom_demandeur"
+                    >Nom du demandeur <span class="required">*</span></label
+                  >
+                  <input
+                    class="form-control"
+                    type="text"
+                    id="nom_demandeur"
+                    name="nomDemandeur"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="poste"
+                    >Poste occupé <span class="required">*</span></label
+                  >
+                  <select
+                    class="form-control"
+                    id="poste"
+                    name="idPoste"
+                    required
+                  >
+                    <option value="">-- Choisir un poste --</option>
+                    <option
+                      th:each="p : ${postes}"
+                      th:value="${p.id}"
+                      th:data-departement="${p.idDepartement}"
+                      th:text="${p.titre}"
+                    ></option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="departement"
+                    >Département <span class="required">*</span></label
+                  >
+                  <select
+                    class="form-control"
+                    id="departement"
+                    name="idDepartement"
+                    required
+                  >
+                    <option value="">-- Choisir un département --</option>
+                    <option
+                      th:each="d : ${departements}"
+                      th:value="${d.id}"
+                      th:text="${d.nom}"
+                    ></option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="centre_cout">Centre de coût</label>
+                  <input
+                    class="form-control"
+                    type="text"
+                    id="centre_cout"
+                    name="codeCentreCout"
+                    readonly
+                  />
+                </div>
+                <div class="form-group full-width">
+                  <label for="besoin"
+                    >Matériel souhaité <span class="required">*</span></label
+                  >
+                  <input
+                    class="form-control"
+                    type="text"
+                    id="besoin"
+                    name="besoin"
+                    placeholder="Ex : Chaise de bureau..."
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="quantite"
+                    >Quantité <span class="required">*</span></label
+                  >
+                  <input
+                    class="form-control"
+                    type="number"
+                    id="quantite"
+                    name="quantite"
+                    min="1"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="date_besoin"
+                    >Date souhaitée <span class="required">*</span></label
+                  >
+                  <input
+                    class="form-control"
+                    type="date"
+                    id="date_besoin"
+                    name="dateBesoin"
+                    required
+                  />
+                </div>
+                <div class="form-group full-width">
+                  <label for="motif"
+                    >Motif de la demande <span class="required">*</span></label
+                  >
+                  <textarea
+                    class="form-control"
+                    id="motif"
+                    name="motif"
+                    rows="4"
+                    required
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="form-footer">
+            <div class="footer-buttons">
+              <button type="submit" class="button button-primary">
+                Envoyer la demande
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+    <script th:src="@{/js/employe-demande-materiel.js}"></script>
+  </body>
+</html>

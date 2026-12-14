@@ -16,6 +16,9 @@ import com.example.demo.service.besoin.BrouillonDemandeService;
 import com.example.demo.service.besoin.ManagerAccueilService;
 import com.example.demo.service.departement.DepartementService;
 import com.example.demo.service.poste.PosteService;
+import com.example.demo.service.materiel.DemandeMaterielService;
+import com.example.demo.service.materiel.CentreCoutService;
+import com.example.demo.dto.materiel.DemandeMaterielDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -58,13 +61,20 @@ public class ViewController {
 	private final BrouillonDemandeService brouillonDemandeService;
 	private final ManagerAccueilService managerAccueilService;
 
+	private final DemandeMaterielService demandeMaterielService;
+
+	private final CentreCoutService centreCoutService;
+
 	public ViewController(DepartementService departementService, PosteService posteService, BesoinService besoinService,
-			BrouillonDemandeService brouillonDemandeService, ManagerAccueilService managerAccueilService) {
+			BrouillonDemandeService brouillonDemandeService, ManagerAccueilService managerAccueilService,
+			DemandeMaterielService demandeMaterielService, CentreCoutService centreCoutService) {
 		this.departementService = departementService;
 		this.posteService = posteService;
 		this.besoinService = besoinService;
 		this.brouillonDemandeService = brouillonDemandeService;
 		this.managerAccueilService = managerAccueilService;
+		this.demandeMaterielService = demandeMaterielService;
+		this.centreCoutService = centreCoutService;
 	}
 
 	/** Page principale d'un espace de travail. */
@@ -97,7 +107,60 @@ public class ViewController {
 		return dossier + "/pages/" + page;
 	}
 
-	/** Pages autonomes de l'espace candidat. */
+	@GetMapping("/api/centres-cout")
+	@ResponseBody
+	public List<com.example.demo.entity.materiel.CentreCout> centresCout() {
+		return centreCoutService.listerTous();
+	}
+
+	@GetMapping("/api/manager/demandes-materiel")
+	@ResponseBody
+	public List<Map<String, Object>> demandesMaterielManager() {
+		return demandeMaterielService.listerPourManager();
+	}
+
+	@PostMapping("/api/manager/demandes-materiel/{id}/transmettre-finance")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> transmettreMaterielFinance(@PathVariable Integer id) {
+		if (!demandeMaterielService.transmettre(id, false)) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Cette demande n’existe pas ou n’est plus en attente."));
+		}
+		return ResponseEntity.ok(Map.of("success", true, "statut", "transmis_finance"));
+	}
+
+	@PostMapping("/api/manager/demandes-materiel/{id}/transmettre-direction")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> transmettreMaterielDirection(@PathVariable Integer id) {
+		if (!demandeMaterielService.transmettre(id, true)) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Cette demande n’existe pas ou n’est pas validée par la Finance."));
+		}
+		return ResponseEntity.ok(Map.of("success", true, "statut", "transmis_direction"));
+	}
+
+	/** Pages autonomes de l'espace employé. */
+	@GetMapping("/employe/{page}.html")
+	public String employe(@PathVariable String page, Model model) {
+		if (!SAFE_NAME.matcher(page).matches()) {
+			throw new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Page inconnue : " + page);
+		}
+		if (!exists("employe/" + page)) {
+			throw new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Page inconnue : " + page);
+		}
+		model.addAttribute("dossier", "employe");
+		addDepartements(model);
+		addPostes(model);
+		return "employe/" + page;
+	}
+
+	@PostMapping("/employe/demandes/soumettre")
+	@ResponseBody
+	public ResponseEntity<Map<String, Object>> soumettreDemandeMateriel(@ModelAttribute DemandeMaterielDTO dto) {
+		demandeMaterielService.creer(dto);
+		Map<String, Object> ok = new HashMap<>();
+		ok.put("success", true);
+		ok.put("message", "Demande envoyée.");
+		return ResponseEntity.ok(ok);
+	}
 	@GetMapping("/candidat/{page}.html")
 	public String candidat(@PathVariable String page, Model model) {
 		if (!SAFE_NAME.matcher(page).matches()) {
