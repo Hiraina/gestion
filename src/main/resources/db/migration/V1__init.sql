@@ -319,31 +319,6 @@ FOR EACH ROW EXECUTE FUNCTION enregistrer_historique_statut_besoin();
 CREATE INDEX idx_historique_statut_besoin_date
     ON historique_statut_besoin (id_besoin, date_changement, id_historique);
 
-INSERT INTO besoins (id_poste, nom_manager_demandeur, date_souhaitee, motif, competance, effectif, statut, date_transmission_finance) VALUES
-(1, 'Manager Demo', CURRENT_DATE, 'Besoin valide finance', 'Competence demo', 1, (SELECT id_statut_recrutement FROM statut_recrutement WHERE nom='validee_finance'), CURRENT_TIMESTAMP);
-
-INSERT INTO besoins (
-    id_poste,
-    nom_manager_demandeur,
-    date_souhaitee,
-    motif,
-    competance,
-    effectif,
-    statut
-)
-SELECT
-    p.id_poste,
-    'TEST RH - Brouillon',
-    CURRENT_DATE + 30,
-    'Demande temporaire pour tester la préparation d’une offre côté RH.',
-    'Compétences de test à compléter dans le brouillon.',
-    2,
-    s.id_statut_recrutement
-FROM postes p
-CROSS JOIN statut_recrutement s
-WHERE p.titre = 'Developpeur backend'
-  AND s.nom = 'valide';
-
 CREATE TABLE brouillon_demande (
     id BIGSERIAL PRIMARY KEY,
     date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -480,21 +455,9 @@ FROM postes p WHERE p.titre = 'Developpeur backend'
 AND NOT EXISTS (SELECT 1 FROM budgets_recrutement WHERE id_poste = p.id_poste AND annee = 2026);
 
 -- Besoin transmis a la Finance (statut transmis_finance) pour Developpeur backend
-INSERT INTO besoins (id_poste, date_souhaitee, motif, effectif, statut, nom_manager_demandeur)
-SELECT p.id_poste, '2026-11-01', 'Renfort equipe developpement backend', 1,
-       (SELECT id_statut_recrutement FROM statut_recrutement WHERE nom = 'transmis_finance'),
-       'M. Dubois'
-FROM postes p WHERE p.titre = 'Developpeur backend'
-AND NOT EXISTS (SELECT 1 FROM besoins WHERE id_poste = p.id_poste AND date_souhaitee = '2026-11-01');
-
 -- Somme utilisee : validation financiere APPROUVEE sur ce budget (10 000 000 Ar)
 -- Cela donne un ecart disponible de 40 000 000 Ar (50M - 10M)
 -- Cout annuel total pour 1 personne a 3 000 000 Ar/mois = 36 000 000 Ar < 40M => VALIDE
-INSERT INTO offres_emploi (id_poste, titre, description, statut, id_rh)
-SELECT p.id_poste, 'Offre test Developpeur backend', 'Test calcul finance', 2, 4
-FROM postes p WHERE p.titre = 'Developpeur backend'
-AND NOT EXISTS (SELECT 1 FROM offres_emploi WHERE titre = 'Offre test Developpeur backend');
-
 INSERT INTO candidats (nom, prenom, email)
 SELECT 'Candidat', 'Test Finance', 'test.finance@mg.mg'
 WHERE NOT EXISTS (SELECT 1 FROM candidats WHERE email = 'test.finance@mg.mg');
