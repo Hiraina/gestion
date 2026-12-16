@@ -1,0 +1,23 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div class="ui-head-text">
+      <p class="ui-eyebrow">Achats / DA</p>
+      <h1 class="ui-title">Demandes d’achat à examiner</h1>
+      <p class="ui-lead">Demandes matériels transmises à la Finance pour validation budgétaire.</p>
+    </div>
+    <a href="#page=welcome" data-page="welcome" class="ui-btn ui-btn-outline"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Accueil</a>
+  </header>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">Demandes en attente</h2><p class="ui-card-sub" id="da-demand-count">Chargement…</p></div></div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>Ref.</th><th>Demandeur</th><th>Poste / département</th><th>Besoin</th><th class="num">Qté</th><th class="num">Prix unitaire</th><th class="num">Total</th><th>Statut</th><th></th></tr></thead>
+        <tbody id="da-tbody">
+          <tr><td colspan="9">Chargement des demandes…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ui-table-foot"><span id="da-demand-count-foot"></span></div>
+  </section>
+</div>

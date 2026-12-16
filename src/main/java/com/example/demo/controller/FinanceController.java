@@ -46,4 +46,45 @@ public class FinanceController {
 		}
 		return ResponseEntity.ok(Map.of("success", true, "decision", decision));
 	}
+
+	/* ---------- Demandes d'achat (materiel) ---------- */
+
+	@GetMapping("/demandes-materiel")
+	public ResponseEntity<List<Map<String, Object>>> listerMateriel() {
+		return ResponseEntity.ok(financeService.listerDemandesMateriel());
+	}
+
+	@GetMapping("/demandes-materiel/{id}")
+	public ResponseEntity<Map<String, Object>> detailMateriel(@PathVariable Integer id) {
+		return financeService.trouverMateriel(id)
+				.map(ResponseEntity::ok)
+				.orElseGet(() -> ResponseEntity.notFound().build());
+	}
+
+	@PostMapping("/demandes-materiel/{id}/decision")
+	public ResponseEntity<Map<String, Object>> deciderMateriel(@PathVariable Integer id,
+			@RequestBody Map<String, String> request) {
+		String decision = request.get("decision");
+		if (!financeService.deciderMateriel(id, decision)) {
+			return ResponseEntity.badRequest().body(Map.of("success", false,
+					"message", "Décision invalide ou demande déjà examinée."));
+		}
+		return ResponseEntity.ok(Map.of("success", true, "decision", decision));
+	}
+
+	@PostMapping("/demandes-materiel/{id}/proforma")
+	public ResponseEntity<Map<String, Object>> proformaMateriel(@PathVariable Integer id,
+			@RequestBody Map<String, String> request) {
+		String fournisseur = request.get("fournisseur");
+		String prix = request.get("prixUnitaire");
+		if (fournisseur == null || fournisseur.isBlank() || prix == null || prix.isBlank()) {
+			return ResponseEntity.badRequest().body(Map.of("success", false,
+					"message", "Fournisseur et prix unitaire requis."));
+		}
+		if (!financeService.enregistrerProforma(id, fournisseur, new java.math.BigDecimal(prix))) {
+			return ResponseEntity.badRequest().body(Map.of("success", false,
+					"message", "Pro-forma impossible : demande introuvable ou déjà traitée."));
+		}
+		return ResponseEntity.ok(Map.of("success", true));
+	}
 }
