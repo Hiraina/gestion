@@ -5,6 +5,8 @@ import com.example.demo.repository.finance.BesoinFinanceSummary;
 import com.example.demo.repository.finance.BudgetRecrutementRepository;
 import com.example.demo.repository.finance.BudgetRecrutementSummary;
 import com.example.demo.repository.finance.ValidationFinanciereRepository;
+import com.example.demo.repository.materiel.DemandeMaterielFinanceProjection;
+import com.example.demo.repository.materiel.DemandeMaterielRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,13 +24,16 @@ public class FinanceService {
 	private final BesoinFinanceRepository besoinRepository;
 	private final BudgetRecrutementRepository budgetRepository;
 	private final ValidationFinanciereRepository validationRepository;
+	private final DemandeMaterielRepository materielRepository;
 
 	public FinanceService(BesoinFinanceRepository besoinRepository,
 			BudgetRecrutementRepository budgetRepository,
-			ValidationFinanciereRepository validationRepository) {
+			ValidationFinanciereRepository validationRepository,
+			DemandeMaterielRepository materielRepository) {
 		this.besoinRepository = besoinRepository;
 		this.budgetRepository = budgetRepository;
 		this.validationRepository = validationRepository;
+		this.materielRepository = materielRepository;
 	}
 
 	/** Liste des besoins transmis à la Finance (statut transmis_finance). */
@@ -177,6 +182,61 @@ public class FinanceService {
 				? validationRepository.sommeApprouvees().doubleValue() : 0);
 		stats.put("budget_restant", 0);
 		return stats;
+	}
+
+	/* ---------- Demandes d'achat (materiel) ---------- */
+
+	public List<Map<String, Object>> listerDemandesMateriel() {
+		List<Map<String, Object>> result = new java.util.ArrayList<>();
+		for (DemandeMaterielFinanceProjection d : materielRepository.listerPourFinance()) {
+			Map<String, Object> m = new HashMap<>();
+			m.put("id", d.getId());
+			m.put("demandeur", d.getDemandeur());
+			m.put("poste", d.getPoste());
+			m.put("departement", d.getDepartement());
+			m.put("centreCout", d.getCentreCout());
+			m.put("besoin", d.getBesoin());
+			m.put("quantite", d.getQuantite());
+			m.put("dateBesoin", d.getDateBesoin() != null ? d.getDateBesoin().toString() : null);
+			m.put("motif", d.getMotif());
+			m.put("dateDemande", d.getDateDemande() != null ? d.getDateDemande().toString() : null);
+			m.put("statut", d.getStatut());
+			m.put("prixUnitaire", d.getPrixUnitaire() != null ? d.getPrixUnitaire().doubleValue() : 0);
+			m.put("montantTotal", d.getMontantTotal() != null ? d.getMontantTotal().doubleValue() : 0);
+			m.put("fournisseur", d.getFournisseur());
+			result.add(m);
+		}
+		return result;
+	}
+
+	public Optional<Map<String, Object>> trouverMateriel(Integer id) {
+		return materielRepository.trouverPourFinance(id).map(d -> {
+			Map<String, Object> m = new HashMap<>();
+			m.put("id", d.getId());
+			m.put("demandeur", d.getDemandeur());
+			m.put("poste", d.getPoste());
+			m.put("departement", d.getDepartement());
+			m.put("centreCout", d.getCentreCout());
+			m.put("besoin", d.getBesoin());
+			m.put("quantite", d.getQuantite());
+			m.put("dateBesoin", d.getDateBesoin() != null ? d.getDateBesoin().toString() : null);
+			m.put("motif", d.getMotif());
+			m.put("dateDemande", d.getDateDemande() != null ? d.getDateDemande().toString() : null);
+			m.put("statut", d.getStatut());
+			m.put("prixUnitaire", d.getPrixUnitaire() != null ? d.getPrixUnitaire().doubleValue() : 0);
+			m.put("montantTotal", d.getMontantTotal() != null ? d.getMontantTotal().doubleValue() : 0);
+			m.put("fournisseur", d.getFournisseur());
+			return m;
+		});
+	}
+
+	public boolean deciderMateriel(Integer id, String decision) {
+		String nouveau = "valider".equals(decision) ? "validee_finance" : "refuse";
+		return materielRepository.deciderMateriel(id, nouveau) == 1;
+	}
+
+	public boolean enregistrerProforma(Integer id, String fournisseur, BigDecimal prixUnitaire) {
+		return materielRepository.enregistrerProforma(id, fournisseur, prixUnitaire) == 1;
 	}
 
 	// ========================================================================

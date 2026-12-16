@@ -363,14 +363,6 @@ public class ViewController {
 				.orElseGet(() -> ResponseEntity.notFound().build());
 	}
 
-	@GetMapping("/{dossier}/pages/brouillons")
-	@ResponseBody
-	public List<com.example.demo.entity.besoin.BrouillonDemande> brouillonsPourDossier(
-			@PathVariable String dossier) {
-		checkDossier(dossier);
-		return brouillonDemandeService.lister();
-	}
-
 	@PostMapping("/{dossier}/pages/brouillons")
 	@ResponseBody
 	public ResponseEntity<Map<String, Object>> enregistrerBrouillon(
