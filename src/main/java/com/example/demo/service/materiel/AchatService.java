@@ -1,14 +1,13 @@
 package com.example.demo.service.materiel;
 
 import com.example.demo.entity.materiel.BonCommande;
+import com.example.demo.dto.materiel.BonCommandeDTO;
+import com.example.demo.dto.materiel.DemandeAchatDirectionDTO;
 import com.example.demo.repository.materiel.BonCommandeRepository;
 import com.example.demo.repository.materiel.DemandeMaterielFinanceProjection;
 import com.example.demo.repository.materiel.DemandeMaterielRepository;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,27 +23,19 @@ public class AchatService {
 		this.commandes = commandes;
 	}
 
-	public List<Map<String, Object>> demandesPourDirection() {
-		List<Map<String, Object>> result = new ArrayList<>();
-		for (DemandeMaterielFinanceProjection demande : demandes.listerPourDirection()) result.add(map(demande));
-		return result;
+	public List<DemandeAchatDirectionDTO> demandesPourDirection() {
+		return demandes.listerPourDirection().stream().map(this::versDto).toList();
 	}
 
-	public Optional<Map<String, Object>> demandePourDirection(Integer id) {
-		return demandes.trouverPourDirection(id).map(this::map);
+	public Optional<DemandeAchatDirectionDTO> demandePourDirection(Integer id) {
+		return demandes.trouverPourDirection(id).map(this::versDto);
 	}
 
-	public List<Map<String, Object>> bonsCommande() {
-		return commandes.listerRecents().stream().map(b -> {
-			Map<String, Object> row = new LinkedHashMap<>();
-			row.put("reference", b.getReference()); row.put("idDemande", b.getIdDemande());
-			row.put("dateCreation", b.getDateCreation()); row.put("demandeur", b.getDemandeur());
-			row.put("besoin", b.getBesoin()); row.put("quantite", b.getQuantite());
-			row.put("fournisseur", b.getFournisseur());
-			row.put("prixUnitaire", b.getPrixUnitaire() == null ? BigDecimal.ZERO : b.getPrixUnitaire());
-			row.put("montantTotal", b.getMontantTotal() == null ? BigDecimal.ZERO : b.getMontantTotal());
-			return row;
-		}).toList();
+	public List<BonCommandeDTO> bonsCommande() {
+		return commandes.listerRecents().stream().map(b -> new BonCommandeDTO(
+				b.getReference(), b.getIdDemande(), b.getDateCreation(), b.getDemandeur(), b.getBesoin(),
+				b.getQuantite(), b.getFournisseur(), valeurOuZero(b.getPrixUnitaire()),
+				valeurOuZero(b.getMontantTotal()))).toList();
 	}
 
 	public Optional<String> decider(Integer id, String decision) {
@@ -64,14 +55,11 @@ public class AchatService {
 		return Optional.of(bon.getReference());
 	}
 
-	private Map<String, Object> map(DemandeMaterielFinanceProjection d) {
-		Map<String, Object> row = new LinkedHashMap<>();
-		row.put("id", d.getId()); row.put("demandeur", d.getDemandeur()); row.put("poste", d.getPoste());
-		row.put("departement", d.getDepartement()); row.put("centreCout", d.getCentreCout());
-		row.put("besoin", d.getBesoin()); row.put("quantite", d.getQuantite());
-		row.put("dateBesoin", d.getDateBesoin()); row.put("motif", d.getMotif());
-		row.put("statut", d.getStatut()); row.put("fournisseur", d.getFournisseur());
-		row.put("prixUnitaire", d.getPrixUnitaire()); row.put("montantTotal", d.getMontantTotal());
-		return row;
+	private DemandeAchatDirectionDTO versDto(DemandeMaterielFinanceProjection d) {
+		return new DemandeAchatDirectionDTO(d.getId(), d.getDemandeur(), d.getPoste(), d.getDepartement(),
+				d.getCentreCout(), d.getBesoin(), d.getQuantite(), d.getDateBesoin(), d.getMotif(),
+				d.getStatut(), d.getFournisseur(), d.getPrixUnitaire(), d.getMontantTotal());
 	}
+
+	private BigDecimal valeurOuZero(BigDecimal valeur) { return valeur == null ? BigDecimal.ZERO : valeur; }
 }
