@@ -25,6 +25,7 @@
         <ul>
           <li><a href="#page=welcome" data-page="welcome" data-label="Accueil"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Accueil</span></a></li>
           <li><a href="#page=demandes-en-attente" data-page="demandes-en-attente" data-label="Demandes à approuver" data-children="detail-demande,decision"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Demandes à approuver</span></a></li>
+          <li><a href="#page=achats" data-page="achats" data-label="Demandes d’achat" data-children="achat-detail"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Demandes d’achat</span></a></li>
         </ul>
       </nav>
 
@@ -59,6 +60,7 @@
     </div>
 
     <script th:src="@{/js/direction-demandes.js}"></script>
+    <script th:src="@{/js/direction-achats.js}"></script>
     <script th:src="@{/js/direction-detail.js}"></script>
     <script th:src="@{/js/direction.js}"></script>
     <script th:src="@{/js/templating.js}"></script>

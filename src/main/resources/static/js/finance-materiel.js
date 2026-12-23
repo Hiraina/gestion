@@ -63,15 +63,29 @@
       $('da-dateBesoin').textContent = d.dateBesoin || '—';
 
       var form = $('da-form'), box = $('da-feedback'), proformaBox = $('da-proforma-box'), btn = $('da-btn-decision');
-      form.querySelectorAll('input[name="da-decision"]').forEach(function (r) {
-        r.addEventListener('change', function () { proformaBox.style.display = r.value === 'valider' ? 'block' : 'none'; });
-      });
 
       var proformaBtn = document.createElement('button');
       proformaBtn.type = 'button'; proformaBtn.className = 'ui-btn ui-btn-primary';
       proformaBtn.textContent = 'Enregistrer le pro-forma';
-      proformaBtn.style.marginTop = '12px'; proformaBtn.style.display = 'none';
+      proformaBtn.style.marginTop = '12px';
       proformaBox.appendChild(proformaBtn);
+
+      if (d.statut === 'transmis_direction') {
+        form.querySelector('.ui-choices').hidden = true;
+        btn.hidden = true;
+        proformaBox.style.display = 'block';
+        say(box, 'Demande déjà transmise à la Direction. Vous pouvez compléter le pro-forma ci-dessous.', true);
+      } else {
+        proformaBox.style.display = 'none';
+        proformaBtn.style.display = 'none';
+        form.querySelectorAll('input[name="da-decision"]').forEach(function (r) {
+          r.addEventListener('change', function () {
+            var show = r.checked && r.value === 'valider';
+            proformaBox.style.display = show ? 'block' : 'none';
+            proformaBtn.style.display = show ? 'inline-flex' : 'none';
+          });
+        });
+      }
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -79,8 +93,13 @@
         if (!decision) { say(box, 'Veuillez sélectionner une décision.', false); return; }
         btn.disabled = true;
         post('demandes-materiel/' + idDemande + '/decision', { decision: decision.value }, function () {
-          say(box, decision.value === 'valider' ? 'Demande validée par la Finance.' : 'Demande refusée.', true);
-          if (decision.value === 'valider') proformaBox.style.display = 'block';
+          say(box, decision.value === 'valider' ? 'Demande validée par la Finance et transmise à la Direction. Vous pouvez compléter le pro-forma ci-dessous.' : 'Demande refusée.', true);
+          form.querySelector('.ui-choices').hidden = true;
+          btn.hidden = true;
+          if (decision.value === 'valider') {
+            proformaBox.style.display = 'block';
+            proformaBtn.style.display = 'inline-flex';
+          }
           btn.disabled = false;
         }, function (m) { say(box, 'Erreur : ' + m, false); btn.disabled = false; });
       });
@@ -90,8 +109,9 @@
         if (!fournisseur || !prixUnitaire) { say(box, 'Fournisseur et prix unitaire requis.', false); return; }
         proformaBtn.disabled = true;
         post('demandes-materiel/' + idDemande + '/proforma', { fournisseur: fournisseur, prixUnitaire: prixUnitaire }, function () {
-          say(box, 'Pro-forma enregistré. En attente de validation par la Direction.', true);
-          proformaBtn.disabled = false;
+          say(box, 'Pro-forma enregistré. La demande est déjà en attente de décision par la Direction.', true);
+          proformaBtn.disabled = true;
+          window.setTimeout(function () { window.location.hash = 'page=demandes-materiel'; }, 900);
         }, function (m) { say(box, 'Erreur : ' + m, false); proformaBtn.disabled = false; });
       });
     }).catch(function (e) {

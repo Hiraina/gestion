@@ -1,0 +1,30 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div class="ui-head-text">
+      <p class="ui-eyebrow">Achats / Décision Direction</p>
+      <h1 class="ui-title">Demandes d’achat</h1>
+      <p class="ui-lead">Examinez les demandes validées par la Finance et leur pro-forma avant approbation.</p>
+    </div>
+  </header>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">À approuver</h2><p class="ui-card-sub" id="achat-direction-count">Chargement…</p></div></div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>Réf.</th><th>Demandeur</th><th>Besoin</th><th>Fournisseur</th><th class="num">Quantité</th><th class="num">Montant</th><th>Date du besoin</th><th>Action</th></tr></thead>
+        <tbody id="achat-direction-tbody"><tr><td colspan="8">Chargement des demandes…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">Bons de commande émis</h2><p class="ui-card-sub" id="bons-commande-count">Chargement…</p></div></div>
+    <div class="ui-table-wrap">
+      <table class="ui-table">
+        <thead><tr><th>Bon de commande</th><th>Demande</th><th>Demandeur</th><th>Besoin</th><th>Fournisseur</th><th class="num">Prix unitaire</th><th class="num">Montant total</th><th>Date d’émission</th></tr></thead>
+        <tbody id="bons-commande-tbody"><tr><td colspan="8">Chargement des bons de commande…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <div id="achat-direction-feedback" class="ui-note" role="status" hidden></div>
+</div>

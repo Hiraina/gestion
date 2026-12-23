@@ -81,7 +81,12 @@ public class FinanceController {
 			return ResponseEntity.badRequest().body(Map.of("success", false,
 					"message", "Fournisseur et prix unitaire requis."));
 		}
-		if (!financeService.enregistrerProforma(id, fournisseur, new java.math.BigDecimal(prix))) {
+		java.math.BigDecimal prixUnitaire;
+		try { prixUnitaire = new java.math.BigDecimal(prix); }
+		catch (NumberFormatException e) {
+			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Prix unitaire invalide."));
+		}
+		if (!financeService.enregistrerProforma(id, fournisseur, prixUnitaire)) {
 			return ResponseEntity.badRequest().body(Map.of("success", false,
 					"message", "Pro-forma impossible : demande introuvable ou déjà traitée."));
 		}
