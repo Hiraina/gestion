@@ -1,0 +1,44 @@
+<div class="ui-page">
+  <header class="ui-head">
+    <div class="ui-head-text">
+      <p class="ui-eyebrow">Achats / Examen de la demande</p>
+      <h1 class="ui-title" id="achat-detail-title">Détail de la demande</h1>
+      <p class="ui-lead">Consultez la demande et le pro-forma avant de rendre votre décision.</p>
+    </div>
+    <div class="ui-actions"><a href="#page=achats" data-page="achats" class="ui-btn ui-btn-outline">Retour aux demandes</a></div>
+  </header>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">Demande d’achat</h2><p class="ui-card-sub">Informations soumises par le demandeur</p></div></div>
+    <dl class="ui-detail">
+      <div class="ui-detail-row"><dt>Référence</dt><dd id="achat-detail-ref">—</dd></div>
+      <div class="ui-detail-row"><dt>Demandeur</dt><dd id="achat-detail-demandeur">—</dd></div>
+      <div class="ui-detail-row"><dt>Poste / département</dt><dd id="achat-detail-poste">—</dd></div>
+      <div class="ui-detail-row"><dt>Centre de coût</dt><dd id="achat-detail-centre">—</dd></div>
+      <div class="ui-detail-row"><dt>Besoin</dt><dd id="achat-detail-besoin">—</dd></div>
+      <div class="ui-detail-row"><dt>Quantité</dt><dd id="achat-detail-quantite">—</dd></div>
+      <div class="ui-detail-row"><dt>Motif</dt><dd id="achat-detail-motif">—</dd></div>
+      <div class="ui-detail-row"><dt>Date souhaitée</dt><dd id="achat-detail-date">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">Pro-forma validé par la Finance</h2><p class="ui-card-sub">Éléments financiers à examiner</p></div></div>
+    <dl class="ui-detail">
+      <div class="ui-detail-row"><dt>Fournisseur</dt><dd id="achat-detail-fournisseur">—</dd></div>
+      <div class="ui-detail-row"><dt>Prix unitaire</dt><dd id="achat-detail-prix">—</dd></div>
+      <div class="ui-detail-row"><dt>Montant total</dt><dd id="achat-detail-total">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="ui-card">
+    <div class="ui-card-head"><div><h2 class="ui-card-title">Décision de la Direction</h2><p class="ui-card-sub">L’approbation émet le bon de commande.</p></div></div>
+    <div class="ui-card-body">
+      <div id="achat-detail-feedback" class="ui-note" role="status" hidden></div>
+      <div class="ui-actions">
+        <button type="button" class="ui-btn ui-btn-primary" data-achat-decision="valider">Approuver et créer le bon de commande</button>
+        <button type="button" class="ui-btn ui-btn-outline" data-achat-decision="refuser">Refuser la demande</button>
+      </div>
+    </div>
+  </section>
+</div>

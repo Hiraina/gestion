@@ -231,12 +231,16 @@ public class FinanceService {
 	}
 
 	public boolean deciderMateriel(Integer id, String decision) {
-		String nouveau = "valider".equals(decision) ? "validee_finance" : "refuse";
+		String nouveau;
+		if ("valider".equals(decision)) nouveau = "transmis_direction";
+		else if ("refuser".equals(decision)) nouveau = "refuse";
+		else return false;
 		return materielRepository.deciderMateriel(id, nouveau) == 1;
 	}
 
 	public boolean enregistrerProforma(Integer id, String fournisseur, BigDecimal prixUnitaire) {
-		return materielRepository.enregistrerProforma(id, fournisseur, prixUnitaire) == 1;
+		return prixUnitaire != null && prixUnitaire.signum() > 0
+				&& materielRepository.enregistrerProforma(id, fournisseur, prixUnitaire) == 1;
 	}
 
 	// ========================================================================
