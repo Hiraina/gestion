@@ -1,8 +1,11 @@
 package com.example.demo.controller;
 
 import com.example.demo.service.materiel.AchatService;
+import com.example.demo.dto.materiel.BonCommandeDTO;
+import com.example.demo.dto.materiel.DecisionAchatRequestDTO;
+import com.example.demo.dto.materiel.DecisionAchatResponseDTO;
+import com.example.demo.dto.materiel.DemandeAchatDirectionDTO;
 import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,32 +22,26 @@ public class AchatDirectionController {
 	public AchatDirectionController(AchatService achatService) { this.achatService = achatService; }
 
 	@GetMapping
-	public List<Map<String, Object>> demandes() { return achatService.demandesPourDirection(); }
+	public List<DemandeAchatDirectionDTO> demandes() { return achatService.demandesPourDirection(); }
 
 	@GetMapping("/{id}")
-	public ResponseEntity<Map<String, Object>> detail(@PathVariable Integer id) {
-		java.util.Optional<Map<String, Object>> demande = achatService.demandePourDirection(id);
+	public ResponseEntity<DemandeAchatDirectionDTO> detail(@PathVariable Integer id) {
+		java.util.Optional<DemandeAchatDirectionDTO> demande = achatService.demandePourDirection(id);
 		if (demande.isEmpty()) return ResponseEntity.notFound().build();
 		return ResponseEntity.ok(demande.get());
 	}
 
 	@GetMapping("/bons-commande")
-	public List<Map<String, Object>> bonsCommande() { return achatService.bonsCommande(); }
+	public List<BonCommandeDTO> bonsCommande() { return achatService.bonsCommande(); }
 
 	@PostMapping("/{id}/decision")
-	public ResponseEntity<Map<String, Object>> decider(@PathVariable Integer id,
-			@RequestBody Map<String, String> request) {
-		java.util.Optional<String> resultat = achatService.decider(id, request.get("decision"));
+	public ResponseEntity<DecisionAchatResponseDTO> decider(@PathVariable Integer id,
+			@RequestBody DecisionAchatRequestDTO request) {
+		java.util.Optional<String> resultat = achatService.decider(id, request.decision());
 		if (resultat.isEmpty()) {
-			Map<String, Object> erreur = new java.util.LinkedHashMap<>();
-			erreur.put("success", false);
-			erreur.put("message", "Décision invalide ou demande déjà traitée.");
-			return ResponseEntity.badRequest().body(erreur);
+			return ResponseEntity.badRequest().body(
+					DecisionAchatResponseDTO.erreur("Décision invalide ou demande déjà traitée."));
 		}
-
-		Map<String, Object> reponse = new java.util.LinkedHashMap<>();
-		reponse.put("success", true);
-		reponse.put("bonCommande", resultat.get());
-		return ResponseEntity.ok(reponse);
+		return ResponseEntity.ok(DecisionAchatResponseDTO.succes(resultat.get()));
 	}
 }
