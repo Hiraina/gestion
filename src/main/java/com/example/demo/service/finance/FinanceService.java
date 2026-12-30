@@ -238,7 +238,7 @@ public class FinanceService {
 		return materielRepository.deciderMateriel(id, nouveau) == 1;
 	}
 
-	public boolean enregistrerProforma(Integer id, String fournisseur, BigDecimal prixUnitaire) {
+	public boolean enregistrerProforma(Integer id, Integer fournisseur, BigDecimal prixUnitaire) {
 		return prixUnitaire != null && prixUnitaire.signum() > 0
 				&& materielRepository.enregistrerProforma(id, fournisseur, prixUnitaire) == 1;
 	}

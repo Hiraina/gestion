@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.service.finance.FinanceService;
+import com.example.demo.service.materiel.FournisseurService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,9 +13,11 @@ import java.util.Map;
 public class FinanceController {
 
 	private final FinanceService financeService;
+	private final FournisseurService fournisseurService;
 
-	public FinanceController(FinanceService financeService) {
+	public FinanceController(FinanceService financeService, FournisseurService fournisseurService) {
 		this.financeService = financeService;
+		this.fournisseurService = fournisseurService;
 	}
 
 	/** Liste des besoins transmis à la Finance (endpoint attendu par finance.js). */
@@ -86,7 +89,8 @@ public class FinanceController {
 		catch (NumberFormatException e) {
 			return ResponseEntity.badRequest().body(Map.of("success", false, "message", "Prix unitaire invalide."));
 		}
-		if (!financeService.enregistrerProforma(id, fournisseur, prixUnitaire)) {
+		Integer fournisseurId = fournisseurService.getOrCreateId(fournisseur);
+		if (!financeService.enregistrerProforma(id, fournisseurId, prixUnitaire)) {
 			return ResponseEntity.badRequest().body(Map.of("success", false,
 					"message", "Pro-forma impossible : demande introuvable ou déjà traitée."));
 		}
