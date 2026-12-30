@@ -49,6 +49,9 @@ public class DemandeMateriel {
 	@Column(name = "id_statut_demande_materiel", nullable = false)
 	private Integer idStatut = 1;
 
+	@Column(name = "fournisseur")
+	private Integer fournisseur;
+
 	public DemandeMateriel() {
 	}
 
@@ -74,4 +77,6 @@ public class DemandeMateriel {
 	public void setDateDemande(LocalDateTime dateDemande) { this.dateDemande = dateDemande; }
 	public Integer getIdStatut() { return idStatut; }
 	public void setIdStatut(Integer idStatut) { this.idStatut = idStatut; }
+	public Integer getFournisseur() { return fournisseur; }
+	public void setFournisseur(Integer fournisseur) { this.fournisseur = fournisseur; }
 }

@@ -32,6 +32,7 @@ public class DemandeMaterielService {
 		d.setQuantite(dto.getQuantite());
 		d.setDateBesoin(dto.getDateBesoin());
 		d.setMotif(dto.getMotif());
+		d.setFournisseur(dto.getIdFournisseur());
 		d.setDateDemande(java.time.LocalDateTime.now());
 		CentreCout cc = centreCoutRepository.findByCode(dto.getCodeCentreCout()).orElse(null);
 		if (cc != null) d.setIdCentreCout(cc.getId());

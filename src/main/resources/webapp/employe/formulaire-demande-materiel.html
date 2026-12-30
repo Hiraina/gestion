@@ -137,10 +137,15 @@
                     required
                   />
                 </div>
+                <div class="form-group">
+                  <label for="fournisseur">Fournisseur</label>
+                  <select class="form-control" id="fournisseur" name="idFournisseur">
+                    <option value="">-- Choisir un fournisseur --</option>
+                    <option th:each="f : ${fournisseurs}" th:value="${f.id}" th:text="${f.libelle}"></option>
+                  </select>
+                </div>
                 <div class="form-group full-width">
-                  <label for="motif"
-                    >Motif de la demande <span class="required">*</span></label
-                  >
+                    <label>Motif de la demande <span class="required">*</span></label>
                   <textarea
                     class="form-control"
                     id="motif"

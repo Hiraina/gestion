@@ -65,6 +65,7 @@ public class ViewController {
 	private final ResponsableRhAccueilService responsableRhAccueilService;
 	private final DemandeMaterielService demandeMaterielService;
 	private final CentreCoutService centreCoutService;
+	private final com.example.demo.service.materiel.FournisseurService fournisseurService;
 
 	public ViewController(
 			DepartementService departementService,
@@ -74,7 +75,8 @@ public class ViewController {
 			ManagerAccueilService managerAccueilService,
 			ResponsableRhAccueilService responsableRhAccueilService,
 			DemandeMaterielService demandeMaterielService,
-			CentreCoutService centreCoutService) {
+			CentreCoutService centreCoutService,
+			com.example.demo.service.materiel.FournisseurService fournisseurService) {
 		this.departementService = departementService;
 		this.posteService = posteService;
 		this.besoinService = besoinService;
@@ -83,6 +85,7 @@ public class ViewController {
 		this.responsableRhAccueilService = responsableRhAccueilService;
 		this.demandeMaterielService = demandeMaterielService;
 		this.centreCoutService = centreCoutService;
+		this.fournisseurService = fournisseurService;
 	}
 
 	/** Page principale d'un espace de travail. */
@@ -173,6 +176,7 @@ public class ViewController {
 		model.addAttribute("dossier", "employe");
 		addDepartements(model);
 		addPostes(model);
+		addFournisseurs(model);
 		return "employe/" + page;
 	}
 
@@ -393,6 +397,9 @@ public class ViewController {
 		model.addAttribute("postes", postes);
 	}
 
+private void addFournisseurs(Model model) {
+		model.addAttribute("fournisseurs", fournisseurService.listerTous());
+	}
 	private void checkDossier(String dossier) {
 		if (!DOSSIERS.contains(dossier)) {
 			throw new ResponseStatusException(

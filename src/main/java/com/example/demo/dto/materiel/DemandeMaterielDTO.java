@@ -11,6 +11,7 @@ public class DemandeMaterielDTO {
 	private Integer quantite;
 	private LocalDate dateBesoin;
 	private String motif;
+	private Integer idFournisseur;
 
 	public DemandeMaterielDTO() {}
 
@@ -30,4 +31,6 @@ public class DemandeMaterielDTO {
 	public void setDateBesoin(LocalDate dateBesoin) { this.dateBesoin = dateBesoin; }
 	public String getMotif() { return motif; }
 	public void setMotif(String motif) { this.motif = motif; }
+	public Integer getIdFournisseur() { return idFournisseur; }
+	public void setIdFournisseur(Integer idFournisseur) { this.idFournisseur = idFournisseur; }
 }
